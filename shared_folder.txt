@@ -1,0 +1,16 @@
+step 1
+in main OS
+sudo dnf install virtiofsd
+
+Step 2 in qemu
+add "shared" folder as name
+
+Step 3
+mkdir ~/share
+sudo nano /etc/fstab
+
+in the last line add
+shared /home/name/share virtiofs defaults 0 0
+
+Step 4
+sudo mount -a

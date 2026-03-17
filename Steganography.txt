@@ -1,0 +1,8 @@
+Install steghide and try hiding a text file inside an image.
+
+
+sudo apt install steghide
+steghide embed -cf myimage.jpg -ef message.txt
+
+Then extract it with:
+steghide extract -sf myimage.jpg

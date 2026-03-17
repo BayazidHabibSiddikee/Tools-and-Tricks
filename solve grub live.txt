@@ -1,0 +1,166 @@
+┌─[root@parrot]─[/home/user]
+└──╼ #mount /dev/nvme0n1p10 /mnt/parrot
+mount: /mnt/parrot: mount point does not exist.
+       dmesg(1) may have more information after failed mount system call.
+┌─[✗]─[root@parrot]─[/home/user]
+└──╼ #mkdir /mnt/parrot
+┌─[root@parrot]─[/home/user]
+└──╼ #mount /dev/nvme0n1p10 /mnt/parrot
+┌─[root@parrot]─[/home/user]
+└──╼ #mount /dev/nvme0n1p1 /mnt/parrot/boot/efi
+┌─[root@parrot]─[/home/user]
+└──╼ #mkdir -p /mnt/parrot/{dev,proc,sys,run}
+┌─[root@parrot]─[/home/user]
+└──╼ #mkdir -p /mnt/parrot/sys/firmware/efi/efivars
+┌─[root@parrot]─[/home/user]
+└──╼ #mount --bind /dev /mnt/parrot/dev
+┌─[root@parrot]─[/home/user]
+└──╼ #mount --bind /proc /mnt/parrot/proc
+┌─[root@parrot]─[/home/user]
+└──╼ #mount --bind /sys /mnt/parrot/sys
+┌─[root@parrot]─[/home/user]
+└──╼ #mount --bind /run /mnt/parrot/run
+┌─[root@parrot]─[/home/user]
+└──╼ #mount --bind /sys/firmware/efi/efivars /mnt/parrot/sys/firmware/efi/efivars
+┌─[root@parrot]─[/home/user]
+└──╼ #chroot /mnt/parrot
+┌─[root@parrot]─[/]
+└──╼ #ls /boot
+efi  grub
+┌─[root@parrot]─[/]
+└──╼ #apt update
+Ign:1 https://deb.parrot.sh/parrot lory InRelease
+Ign:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+Ign:3 https://deb.parrot.sh/parrot lory-backports InRelease
+Ign:1 https://deb.parrot.sh/parrot lory InRelease
+Ign:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+Ign:3 https://deb.parrot.sh/parrot lory-backports InRelease
+Ign:1 https://deb.parrot.sh/parrot lory InRelease
+Ign:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+Ign:3 https://deb.parrot.sh/parrot lory-backports InRelease
+Err:1 https://deb.parrot.sh/parrot lory InRelease
+  Temporary failure resolving 'deb.parrot.sh'
+Err:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+  Temporary failure resolving 'deb.parrot.sh'
+Err:3 https://deb.parrot.sh/parrot lory-backports InRelease
+  Temporary failure resolving 'deb.parrot.sh'
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+W: Failed to fetch https://deb.parrot.sh/parrot/dists/lory/InRelease  Temporary failure resolving 'deb.parrot.sh'
+W: Failed to fetch https://deb.parrot.sh/direct/parrot/dists/lory-security/InRelease  Temporary failure resolving 'deb.parrot.sh'
+W: Failed to fetch https://deb.parrot.sh/parrot/dists/lory-backports/InRelease  Temporary failure resolving 'deb.parrot.sh'
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+┌─[root@parrot]─[/]
+└──╼ #exit
+exit
+┌─[root@parrot]─[/home/user]
+└──╼ #cp /etc/resolv.conf /mnt/parrot/etc/resolv.conf
+┌─[root@parrot]─[/home/user]
+└──╼ #chroot /mnt/parrot
+┌─[root@parrot]─[/]
+└──╼ #apt update
+Hit:1 https://deb.parrot.sh/parrot lory InRelease
+Hit:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+Hit:3 https://deb.parrot.sh/parrot lory-backports InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+┌─[root@parrot]─[/]
+└──╼ #apt install --reinstall linux-image-amd64
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+0 upgraded, 0 newly installed, 1 reinstalled, 0 to remove and 0 not upgraded.
+Need to get 1,452 B of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 https://deb.parrot.sh/parrot lory/main amd64 linux-image-amd64 amd64 6.12.32-1parrot1 [1,452 B]
+Fetched 1,452 B in 1s (1,669 B/s)             
+E: Can not write log (Is /dev/pts mounted?) - posix_openpt (19: No such device)
+(Reading database ... 472537 files and directories currently installed.)
+Preparing to unpack .../linux-image-amd64_6.12.32-1parrot1_amd64.deb ...
+Unpacking linux-image-amd64 (6.12.32-1parrot1) over (6.12.32-1parrot1) ...
+Setting up linux-image-amd64 (6.12.32-1parrot1) ...
+Scanning application launchers
+Removing duplicate launchers or broken launchers
+ [-] Missing executable file kcmshell5 at launcher /usr/share/applications/kcm_trash.desktop
+Launchers are updated
+┌─[root@parrot]─[/]
+└──╼ #update-grub
+Generating grub configuration file ...
+Found background image: /usr/share/images/desktop-base/desktop-grub.png
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+grub-probe: error: cannot find a GRUB drive for /dev/sda2.  Check your device.map.
+Found Windows Boot Manager on /dev/nvme0n1p1@/EFI/Microsoft/Boot/bootmgfw.efi
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+┌─[root@parrot]─[/]
+└──╼ #grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Parrot --recheck
+Installing for x86_64-efi platform.
+Installation finished. No error reported.
+┌─[root@parrot]─[/]
+└──╼ #update-grub
+Generating grub configuration file ...
+Found background image: /usr/share/images/desktop-base/desktop-grub.png
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+grub-probe: error: cannot find a GRUB drive for /dev/sda2.  Check your device.map.
+Found Windows Boot Manager on /dev/nvme0n1p1@/EFI/Microsoft/Boot/bootmgfw.efi
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+┌─[root@parrot]─[/]
+└──╼ #exit
+exit
+┌─[root@parrot]─[/home/user]
+└──╼ #mount /dev/pts /mnt/parrot/dev/pts
+mount: /mnt/parrot/dev/pts: /dev/pts is not a block device.
+       dmesg(1) may have more information after failed mount system call.
+┌─[✗]─[root@parrot]─[/home/user]
+└──╼ #mount --bind /dev/pts /mnt/parrot/dev/pts
+┌─[root@parrot]─[/home/user]
+└──╼ #chroot /mnt/parrot
+┌─[root@parrot]─[/]
+└──╼ #apt update
+Hit:1 https://deb.parrot.sh/parrot lory InRelease
+Hit:2 https://deb.parrot.sh/direct/parrot lory-security InRelease
+Hit:3 https://deb.parrot.sh/parrot lory-backports InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+┌─[root@parrot]─[/]
+└──╼ #apt install --reinstall linux-image-amd64
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+0 upgraded, 0 newly installed, 1 reinstalled, 0 to remove and 0 not upgraded.
+Need to get 1,452 B of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 https://deb.parrot.sh/parrot lory/main amd64 linux-image-amd64 amd64 6.12.32-1parrot1 [1,452 B]
+Fetched 1,452 B in 1s (1,959 B/s)             
+(Reading database ... 472537 files and directories currently installed.)
+Preparing to unpack .../linux-image-amd64_6.12.32-1parrot1_amd64.deb ...
+Unpacking linux-image-amd64 (6.12.32-1parrot1) over (6.12.32-1parrot1) ...
+Setting up linux-image-amd64 (6.12.32-1parrot1) ...
+Scanning application launchers
+Removing duplicate launchers or broken launchers
+ [-] Missing executable file kcmshell5 at launcher /usr/share/applications/kcm_trash.desktop
+Launchers are updated
+┌─[root@parrot]─[/]
+└──╼ #grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Parrot --recheck
+Installing for x86_64-efi platform.
+Installation finished. No error reported.
+┌─[root@parrot]─[/]
+└──╼ #update-grub
+Generating grub configuration file ...
+Found background image: /usr/share/images/desktop-base/desktop-grub.png
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+grub-probe: error: cannot find a GRUB drive for /dev/sda2.  Check your device.map.
+Found Windows Boot Manager on /dev/nvme0n1p1@/EFI/Microsoft/Boot/bootmgfw.efi
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+

@@ -1,0 +1,90 @@
+#open file to edit geany /etc/modprobe.d/alsa-base.conf and add
+
+
+options snd-hda-intel dmic_detect=0
+options snd-hda-intel model=laptop-amic enable=yes
+
+options snd-hda-intel model=hp-gpio-mic
+options snd-hda-intel model=auto
+
+#The first line is to enable the speaker, the second for the internal microphone.
+
+
+alsamixer
+pavucontrol
+qjackctl
+pact 
+
+
+
+sudo apt install --reinstall pulseaudio pavucontrol -y
+systemctl --user enable pulseaudio
+systemctl --user start pulseaudio
+🧩 Step 1 — Manually load ALSA modules
+
+Run these commands as your normal user (not root):
+
+pactl load-module module-alsa-sink device=hw:0,0
+pactl load-module module-alsa-source device=hw:0,0
+
+
+Then recheck:
+
+pactl info
+
+
+✅ If it worked, you’ll see something like:
+
+Default Sink: alsa_output.hw_0_0
+Default Source: alsa_input.hw_0_0
+
+🧩 Step 2 — If that worked, make it permanent
+
+Edit your user PulseAudio config:
+
+nano ~/.config/pulse/default.pa
+
+
+Add these two lines to the bottom:
+
+load-module module-alsa-sink device=hw:0,0
+load-module module-alsa-source device=hw:0,0
+
+
+Save (Ctrl+O, Enter) and exit (Ctrl+X).
+
+Restart PulseAudio:
+
+pulseaudio -k && pulseaudio --start
+
+┌─[curse@parrot]─[~]
+└──╼ $pactl info
+Server String: /run/user/1000/pulse/native
+Library Protocol Version: 35
+Server Protocol Version: 35
+Is Local: yes
+Client Index: 4
+Tile Size: 65472
+User Name: curse
+Host Name: parrot
+Server Name: pulseaudio
+Server Version: 16.1
+Default Sample Specification: s16le 2ch 44100Hz
+Default Channel Map: front-left,front-right
+Default Sink: auto_null
+Default Source: auto_null.monitor
+Cookie: 4466:5cc1
+┌─[curse@parrot]─[~]
+└──╼ $pactl load-module module-alsa-sink device=hw:0,0
+pactl load-module module-alsa-source device=hw:0,0
+20
+Failure: Module initialization failed
+┌─[✗]─[curse@parrot]─[~]
+└──╼ $pactl load-module module-alsa-sink device=hw:0,0
+22   #this is a good one
+┌─[curse@parrot]─[~]
+└──╼ $pactl load-module module-alsa-source device=hw:0,0
+Failure: Module initialization failed
+┌─[✗]─[curse@parrot]─[~]
+└──╼ $
+
